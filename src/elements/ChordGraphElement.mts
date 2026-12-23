@@ -104,31 +104,38 @@ export class ChordGraphElement extends HTMLElement {
 
             { // Add top row.
                 const topRow = table.appendChild(document.createElement("div"));
-                topRow.appendChild(document.createElement("div"));
+                this.#lowerRootCollection = topRow.appendChild(document.createElement("chord-collection"));
+                this.#lowerRootCollection.setAttribute("exportparts", chordCollectionExportedParts);
+                this.#lowerRootCollection.setAttribute("title", "lower root");
+                this.#currentChordCollection = topRow.appendChild(document.createElement("chord-collection"));
+                this.#currentChordCollection.setAttribute("exportparts", chordCollectionExportedParts);
+                this.#currentChordCollection.setAttribute("title", "invert");
                 this.#raiseRootCollection = topRow.appendChild(document.createElement("chord-collection"));
                 this.#raiseRootCollection.setAttribute("exportparts", chordCollectionExportedParts);
-                this.#raiseThirdCollection = topRow.appendChild(document.createElement("chord-collection"));
-                this.#raiseThirdCollection.setAttribute("exportparts", chordCollectionExportedParts);
+                this.#raiseRootCollection.setAttribute("title", "raise root");
             }
 
             { // Add middle row.
                 const middleRow = table.appendChild(document.createElement("div"));
-                this.#lowerFifthCollection = middleRow.appendChild(document.createElement("chord-collection"));
-                this.#lowerFifthCollection.setAttribute("exportparts", chordCollectionExportedParts);
-                this.#currentChordCollection = middleRow.appendChild(document.createElement("chord-collection"));
-                this.#currentChordCollection.setAttribute("exportparts", chordCollectionExportedParts);
-                this.#raiseFifthCollection = middleRow.appendChild(document.createElement("chord-collection"));
-                this.#raiseFifthCollection.setAttribute("exportparts", chordCollectionExportedParts);
+                this.#lowerThirdCollection = middleRow.appendChild(document.createElement("chord-collection"));
+                this.#lowerThirdCollection.setAttribute("exportparts", chordCollectionExportedParts);
+                this.#lowerThirdCollection.setAttribute("title", "lower third");
+                middleRow.appendChild(document.createElement("div"));
+                this.#raiseThirdCollection = middleRow.appendChild(document.createElement("chord-collection"));
+                this.#raiseThirdCollection.setAttribute("exportparts", chordCollectionExportedParts);
+                this.#raiseThirdCollection.setAttribute("title", "raise third");
             }
 
             { // Add bottom row.
                 const bottomRow = table.appendChild(document.createElement("div"));
-                this.#lowerThirdCollection = bottomRow.appendChild(document.createElement("chord-collection"));
-                this.#lowerThirdCollection.setAttribute("exportparts", chordCollectionExportedParts);
-                this.#lowerRootCollection = bottomRow.appendChild(document.createElement("chord-collection"));
-                this.#lowerRootCollection.setAttribute("exportparts", chordCollectionExportedParts);
+                this.#lowerFifthCollection = bottomRow.appendChild(document.createElement("chord-collection"));
+                this.#lowerFifthCollection.setAttribute("exportparts", chordCollectionExportedParts);
+                this.#lowerFifthCollection.setAttribute("title", "lower fifth");
                 this.#octaveControl = bottomRow.appendChild(document.createElement("octave-control"));
                 this.#octaveControl.setAttribute("exportparts", octaveControlExportedParts);
+                this.#raiseFifthCollection = bottomRow.appendChild(document.createElement("chord-collection"));
+                this.#raiseFifthCollection.setAttribute("exportparts", chordCollectionExportedParts);
+                this.#raiseFifthCollection.setAttribute("title", "raise fifth");
             }
         }
     }

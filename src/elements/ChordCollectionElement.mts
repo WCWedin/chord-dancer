@@ -10,16 +10,43 @@ export class ChordCollectionElement extends HTMLElement {
     #octave: number = 0;
 
     #collection;
+    #title: HTMLSpanElement;
     #firstChord;
     #secondChord;
     #thirdChord;
 
-    static observedAttributes = ["root", "third", "fifth", "octave"];
+    static observedAttributes = ["title", "root", "third", "fifth", "octave"];
 
     constructor() {
         super();
 
         this.#collection = this.attachShadow({ mode: "closed" });
+        
+        { // Add styles.
+            const style = new CSSStyleSheet();
+            style.insertRule(`
+            :host {
+                position: relative;
+            }`);
+            style.insertRule(`
+            :host > span {
+                position: absolute;
+                top: -0.7lh;
+                left: 0.5em;
+                font-size: 90%;
+                height: 1lh;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                text-wrap: nowrap;
+                padding: 0.05lh 0.5em 0.15lh;
+                background: inherit;
+                border-radius: 0.6lh;
+                max-width: calc(100% - 2em);
+            }`);
+            this.#collection.adoptedStyleSheets = [style];
+        }
+
+        this.#title = this.#collection.appendChild(document.createElement('span'));
 
         { // Create chord buttons, but don't append them yet.
             this.#firstChord = document.createElement("chord-button");
@@ -50,6 +77,9 @@ export class ChordCollectionElement extends HTMLElement {
     attributeChangedCallback(name: string, oldValue: string, newValue: string) {
         if (oldValue === newValue) return;
 
+        if (name === "title") {
+            this.#title.innerText = newValue;
+        }
         if (name === "root") {
             this.#root = parseInt(newValue);
             this.#updateChords();

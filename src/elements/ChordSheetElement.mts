@@ -185,10 +185,10 @@ export class ChordSheetElement extends HTMLElement {
                 stave.addClef(clef, "default", annotation);
             }
 
-            const voice = new Voice({ num_beats: 1, beat_value: 1 }).setContext(context);
+            const voice = new Voice({ numBeats: 1, beatValue: 1 }).setContext(context);
             voice.addTickables([chords[index]!]).setStave(stave);
 
-            const chordNameVoice = new Voice({ num_beats: 1, beat_value: 1 }).setContext(context);
+            const chordNameVoice = new Voice({ numBeats: 1, beatValue: 1 }).setContext(context);
             chordNames[index]!.setStave(stave);
             chordNameVoice.addTickables([chordNames[index]!]).setStave(stave);
 
