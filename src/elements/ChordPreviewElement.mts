@@ -1,0 +1,114 @@
+import { Renderer, StaveNote, TextNote, RenderContext, Stave, Voice, Formatter } from "vexflow";
+import { StaveHelper } from "../core/StaveHelper.mjs";
+import { defineElement } from "../core/dom.mjs";
+
+export class ChordPreviewElement extends HTMLElement {
+    #container;
+    #width = 0;
+    #root?: number;
+    #third?: number;
+    #fifth?: number;
+    #octave: number = 0;
+
+    static observedAttributes = ["root", "third", "fifth", "octave"];
+
+    constructor() {
+        super();
+
+        const preview = this.attachShadow({ mode: "closed" });
+        const style = new CSSStyleSheet();
+        style.insertRule(`
+        div {
+            display: flex;
+            justify-content: center;
+            width: 100% !important;
+        }`);
+        preview.adoptedStyleSheets = [style];
+
+        this.#container = document.createElement("div");
+        preview.appendChild(this.#container);
+
+        const resizeObserver = new ResizeObserver((entries) => {
+            this.#width = entries[0]!.contentBoxSize[0]!.inlineSize;
+            this.#render();
+        });
+
+        resizeObserver.observe(this);
+    }
+
+    attributeChangedCallback(name: string, oldValue: string, newValue: string) {
+        if (oldValue === newValue) return;
+
+        if (name === "root") {
+            this.#root = parseInt(newValue);
+            this.#render();
+        }
+        if (name === "third") {
+            this.#third = parseInt(newValue);
+            this.#render();
+        }
+        if (name === "fifth") {
+            this.#fifth = parseInt(newValue);
+            this.#render();
+        }
+        if (name === "octave") {
+            this.#octave = parseInt(newValue);
+            this.#render();
+        }
+    }
+
+    get #staveWidth() {
+        return this.#width - StaveHelper.metrics.horizontalMargin * 2;
+    }
+
+    #render() {
+        if (this.#root === undefined
+            || this.#third === undefined
+            || this.#fifth === undefined) return;
+
+        const octaveShift = this.#octave >= 2 ? -1 : (this.#octave === -1 || this.#octave === -3) ? 1 : 0;
+        const chordClef = this.#octave <= -2 ? "bass" : "treble";
+        const chord = StaveHelper.createChord(this.#root, this.#third, this.#fifth, this.#octave, octaveShift, chordClef);
+        const chordName = StaveHelper.nameChord(this.#root, this.#third, this.#fifth);
+
+        this.#container.textContent = "";
+        const renderer = new Renderer(this.#container, Renderer.Backends.SVG);
+        const canvasWidth = this.#width;
+        const canvasHeight = StaveHelper.metrics.topMargin + StaveHelper.metrics.staveHeight;
+        renderer.resize(canvasWidth, canvasHeight);
+        const context = renderer.getContext();
+
+        this.#renderStave(chord, chordName, octaveShift, chordClef, context, StaveHelper.metrics.topMargin);
+    }
+
+    #renderStave(chord: StaveNote, chordName: TextNote, octaveShift: number, chordClef: string, context: RenderContext, top: number) {
+        const leftEdge = StaveHelper.metrics.horizontalMargin;
+        const stave = new Stave(leftEdge, top, this.#staveWidth);
+        stave.setContext(context);
+        const clef = chordClef;
+        const annotation = octaveShift === -1 ? '8va' : octaveShift === 1  ? '8vb' : undefined;
+        stave.addClef(clef, "default", annotation);
+
+        const voice = new Voice({ numBeats: 1, beatValue: 1 }).setContext(context);
+        voice.addTickable(chord).setStave(stave);
+
+        const chordNameVoice = new Voice({ numBeats: 1, beatValue: 1 }).setContext(context);
+        chordName.setStave(stave);
+        chordNameVoice.addTickable(chordName).setStave(stave);
+
+        new Formatter().joinVoices([voice, chordNameVoice]).formatToStave([voice, chordNameVoice], stave);
+        stave.draw();
+        voice.draw();
+        chordNameVoice.draw();
+    }
+}
+
+export function initChordPreviewElement() {
+    defineElement("chord-preview", ChordPreviewElement);
+}
+
+declare global {
+    interface HTMLElementTagNameMap {
+        "chord-preview": ChordPreviewElement;
+    }
+}

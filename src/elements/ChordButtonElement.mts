@@ -39,6 +39,16 @@ export class ChordButtonElement extends HTMLElement {
         }
     }
 
+    attributeChangedCallback(name: string, oldValue: string, newValue: string) {
+        if (oldValue === newValue) return;
+
+        if (name === "root") this.#root = parseInt(newValue);
+        if (name === "third") this.#third = parseInt(newValue);
+        if (name === "fifth") this.#fifth = parseInt(newValue);
+        if (name === "octave") this.#octave = parseInt(newValue);
+        this.#updateButton();
+    }
+
     #updateButton() {
         const chordName = ChordHelper.nameChord(this.#root, this.#third, this.#fifth);
         const chordSpelling = ChordHelper.spellChord(this.#root, this.#third, this.#fifth);
@@ -48,16 +58,6 @@ export class ChordButtonElement extends HTMLElement {
         } else if (this.#shadowRoot.contains(this.#button)) {
             this.#shadowRoot.removeChild(this.#button);
         }
-    }
-
-    attributeChangedCallback(name: string, oldValue: string, newValue: string) {
-        if (oldValue === newValue) return;
-
-        if (name === "root") this.#root = parseInt(newValue);
-        if (name === "third") this.#third = parseInt(newValue);
-        if (name === "fifth") this.#fifth = parseInt(newValue);
-        if (name === "octave") this.#octave = parseInt(newValue);
-        this.#updateButton();
     }
 }
 

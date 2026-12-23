@@ -48,6 +48,7 @@ export class VolumeSliderElement extends HTMLElement {
                         border-radius: 50%;
                         height: 1.2rem;
                         width: 1.2rem;
+                        transform: translateY(-0.15em);
                     }
 
                     &::-moz-range-thumb {
@@ -57,6 +58,7 @@ export class VolumeSliderElement extends HTMLElement {
                         border-radius: 50%;
                         height: 1.2rem;
                         width: 1.2rem;
+                        transform: translateY(-0.15em);
                     }
                 }
 

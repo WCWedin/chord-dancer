@@ -180,17 +180,17 @@ export class ChordSheetElement extends HTMLElement {
             const stave = new Stave(leftEdge, top, measureWidth);
             stave.setContext(context);
             if (index === "0" || octaveShifts[index] !== octaveShifts[+index - 1] || chordClefs[index] !== chordClefs[+index - 1]) {
-                const clef = chordClefs[index]!
+                const clef = chordClefs[index]!;
                 const annotation = octaveShifts[index] === -1 ? '8va' : octaveShifts[index] === 1  ? '8vb' : undefined;
                 stave.addClef(clef, "default", annotation);
             }
 
             const voice = new Voice({ numBeats: 1, beatValue: 1 }).setContext(context);
-            voice.addTickables([chords[index]!]).setStave(stave);
+            voice.addTickable(chords[index]!).setStave(stave);
 
             const chordNameVoice = new Voice({ numBeats: 1, beatValue: 1 }).setContext(context);
             chordNames[index]!.setStave(stave);
-            chordNameVoice.addTickables([chordNames[index]!]).setStave(stave);
+            chordNameVoice.addTickable(chordNames[index]!).setStave(stave);
 
             new Formatter().joinVoices([voice, chordNameVoice]).formatToStave([voice, chordNameVoice], stave);
             stave.draw();

@@ -64,16 +64,6 @@ export class ChordCollectionElement extends HTMLElement {
         }
     }
 
-    #pushChord(event: CustomEvent<Chord>) {
-        this.dispatchEvent(new CustomEvent<Chord>(
-            "chordPushed",
-            {
-                bubbles: true,
-                detail: event.detail
-            }
-        ) as ChordEvent);
-    }
-
     attributeChangedCallback(name: string, oldValue: string, newValue: string) {
         if (oldValue === newValue) return;
 
@@ -96,6 +86,16 @@ export class ChordCollectionElement extends HTMLElement {
             this.#octave = parseInt(newValue);
             this.#updateChords();
         }
+    }
+
+    #pushChord(event: CustomEvent<Chord>) {
+        this.dispatchEvent(new CustomEvent<Chord>(
+            "chordPushed",
+            {
+                bubbles: true,
+                detail: event.detail
+            }
+        ) as ChordEvent);
     }
 
     #updateChords() {

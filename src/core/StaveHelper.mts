@@ -26,7 +26,7 @@ export class StaveHelper {
                 keys,
                 duration: "w",
                 clef,
-                octave_shift: octaveShift
+                octaveShift: octaveShift
             }
         );
 

@@ -2,6 +2,7 @@ import { ChordHelper } from "../core/ChordHelper.mjs";
 import { defineElement } from "../core/dom.mjs";
 import type { Chord } from "../core/types.mjs";
 import { type ChordCollectionElement, initChordCollectionElement } from "./ChordCollectionElement.mjs";
+import { initChordPreviewElement, type ChordPreviewElement } from "./ChordPreviewElement.mjs";
 import { type OctaveControlElement, initOctaveControlElement } from "./OctaveControlElement.mjs";
 
 export class ChordGraphElement extends HTMLElement {
@@ -17,6 +18,7 @@ export class ChordGraphElement extends HTMLElement {
     #lowerThirdCollection: ChordCollectionElement;
     #raiseFifthCollection: ChordCollectionElement;
     #lowerFifthCollection: ChordCollectionElement;
+    #chordPreview: ChordPreviewElement;
 
     #octaveControl: OctaveControlElement;
 
@@ -104,12 +106,15 @@ export class ChordGraphElement extends HTMLElement {
 
             { // Add top row.
                 const topRow = table.appendChild(document.createElement("div"));
+
                 this.#lowerRootCollection = topRow.appendChild(document.createElement("chord-collection"));
                 this.#lowerRootCollection.setAttribute("exportparts", chordCollectionExportedParts);
                 this.#lowerRootCollection.setAttribute("title", "lower root");
+
                 this.#currentChordCollection = topRow.appendChild(document.createElement("chord-collection"));
                 this.#currentChordCollection.setAttribute("exportparts", chordCollectionExportedParts);
                 this.#currentChordCollection.setAttribute("title", "invert");
+
                 this.#raiseRootCollection = topRow.appendChild(document.createElement("chord-collection"));
                 this.#raiseRootCollection.setAttribute("exportparts", chordCollectionExportedParts);
                 this.#raiseRootCollection.setAttribute("title", "raise root");
@@ -120,7 +125,9 @@ export class ChordGraphElement extends HTMLElement {
                 this.#lowerThirdCollection = middleRow.appendChild(document.createElement("chord-collection"));
                 this.#lowerThirdCollection.setAttribute("exportparts", chordCollectionExportedParts);
                 this.#lowerThirdCollection.setAttribute("title", "lower third");
-                middleRow.appendChild(document.createElement("div"));
+
+                this.#chordPreview = middleRow.appendChild(document.createElement("chord-preview"));
+
                 this.#raiseThirdCollection = middleRow.appendChild(document.createElement("chord-collection"));
                 this.#raiseThirdCollection.setAttribute("exportparts", chordCollectionExportedParts);
                 this.#raiseThirdCollection.setAttribute("title", "raise third");
@@ -131,8 +138,10 @@ export class ChordGraphElement extends HTMLElement {
                 this.#lowerFifthCollection = bottomRow.appendChild(document.createElement("chord-collection"));
                 this.#lowerFifthCollection.setAttribute("exportparts", chordCollectionExportedParts);
                 this.#lowerFifthCollection.setAttribute("title", "lower fifth");
+
                 this.#octaveControl = bottomRow.appendChild(document.createElement("octave-control"));
                 this.#octaveControl.setAttribute("exportparts", octaveControlExportedParts);
+
                 this.#raiseFifthCollection = bottomRow.appendChild(document.createElement("chord-collection"));
                 this.#raiseFifthCollection.setAttribute("exportparts", chordCollectionExportedParts);
                 this.#raiseFifthCollection.setAttribute("title", "raise fifth");
@@ -145,43 +154,45 @@ export class ChordGraphElement extends HTMLElement {
 
         if (name === "root") {
             this.#root = parseInt(newValue);
-            this.#updateChordCollections();
+            this.#updateChords();
         }
         if (name === "third") {
             this.#third = parseInt(newValue);
-            this.#updateChordCollections();
+            this.#updateChords();
         }
         if (name === "fifth") {
             this.#fifth = parseInt(newValue);
-            this.#updateChordCollections();
+            this.#updateChords();
         }
         if (name === "octave") {
             this.#octave = parseInt(newValue);
             this.#updateOctave();
-            this.#updateChordCollections();
+            this.#updateChords();
         }
     }
 
-    #updateChordCollection(chordCollection: ChordCollectionElement, root: number, third: number, fifth: number, octave: number) {
-        chordCollection.setAttribute("root", root.toString());
-        chordCollection.setAttribute("third", third.toString());
-        chordCollection.setAttribute("fifth", fifth.toString());
-        chordCollection.setAttribute("octave", octave.toString());
+    #updateChordElement(chordElement: ChordCollectionElement | ChordPreviewElement, root: number, third: number, fifth: number, octave: number) {
+        chordElement.setAttribute("root", root.toString());
+        chordElement.setAttribute("third", third.toString());
+        chordElement.setAttribute("fifth", fifth.toString());
+        chordElement.setAttribute("octave", octave.toString());
     }
 
-    #updateChordCollections() {
+    #updateChords() {
         if (this.#root === undefined
             || this.#third === undefined
             || this.#fifth === undefined
             || this.#octave === undefined) return;
 
-        this.#updateChordCollection(this.#raiseRootCollection, ...ChordHelper.raiseRoot(this.#root, this.#third, this.#fifth, this.#octave));
-        this.#updateChordCollection(this.#raiseThirdCollection, ...ChordHelper.raiseThird(this.#root, this.#third, this.#fifth, this.#octave));
-        this.#updateChordCollection(this.#lowerFifthCollection, ...ChordHelper.lowerFifth(this.#root, this.#third, this.#fifth, this.#octave));
-        this.#updateChordCollection(this.#currentChordCollection, this.#root, this.#third, this.#fifth, this.#octave);
-        this.#updateChordCollection(this.#raiseFifthCollection, ...ChordHelper.raiseFifth(this.#root, this.#third, this.#fifth, this.#octave));
-        this.#updateChordCollection(this.#lowerThirdCollection, ...ChordHelper.lowerThird(this.#root, this.#third, this.#fifth, this.#octave));
-        this.#updateChordCollection(this.#lowerRootCollection, ...ChordHelper.lowerRoot(this.#root, this.#third, this.#fifth, this.#octave));
+        this.#updateChordElement(this.#currentChordCollection, this.#root, this.#third, this.#fifth, this.#octave);
+        this.#updateChordElement(this.#lowerRootCollection, ...ChordHelper.lowerRoot(this.#root, this.#third, this.#fifth, this.#octave));
+        this.#updateChordElement(this.#raiseRootCollection, ...ChordHelper.raiseRoot(this.#root, this.#third, this.#fifth, this.#octave));
+        this.#updateChordElement(this.#lowerThirdCollection, ...ChordHelper.lowerThird(this.#root, this.#third, this.#fifth, this.#octave));
+        this.#updateChordElement(this.#raiseThirdCollection, ...ChordHelper.raiseThird(this.#root, this.#third, this.#fifth, this.#octave));
+        this.#updateChordElement(this.#lowerFifthCollection, ...ChordHelper.lowerFifth(this.#root, this.#third, this.#fifth, this.#octave));
+        this.#updateChordElement(this.#raiseFifthCollection, ...ChordHelper.raiseFifth(this.#root, this.#third, this.#fifth, this.#octave));
+
+        this.#updateChordElement(this.#chordPreview, this.#root, this.#third, this.#fifth, this.#octave);
     }
 
     #updateOctave() {
@@ -207,6 +218,7 @@ export class ChordGraphElement extends HTMLElement {
 export function initChordGraphElement() {
     initChordCollectionElement();
     initOctaveControlElement();
+    initChordPreviewElement();
     defineElement("chord-graph", ChordGraphElement);
 }
 

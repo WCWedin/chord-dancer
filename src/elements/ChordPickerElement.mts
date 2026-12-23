@@ -94,14 +94,6 @@ export class ChordPickerElement extends HTMLElement {
         }
     }
 
-    takeFocus() {
-        this.#rootPicker.focus();
-    }
-
-    #handleChordPicked() {
-        this.dispatchEvent(new CustomEvent<Chord>("chordPicked", { detail: this.#chord }));
-    }
-
     attributeChangedCallback(name: string, oldValue: string, newValue: string) {
         if (oldValue === newValue) return;
 
@@ -109,6 +101,14 @@ export class ChordPickerElement extends HTMLElement {
         if (name === "third") this.#thirdPicker.value = newValue;
         if (name === "fifth") this.#fifthPicker.value = newValue;
         if (name === "octave") this.#octavePicker.value = newValue;
+    }
+
+    takeFocus() {
+        this.#rootPicker.focus();
+    }
+
+    #handleChordPicked() {
+        this.dispatchEvent(new CustomEvent<Chord>("chordPicked", { detail: this.#chord }));
     }
 
     pickChord(chord: Chord) {
