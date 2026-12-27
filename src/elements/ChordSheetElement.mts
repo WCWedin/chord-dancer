@@ -45,6 +45,15 @@ export class ChordSheetElement extends HTMLElement {
                 pointer-events: auto;
             }
         }`);
+        style.insertRule(`
+        svg text {
+            &:focus:not(:focus-visible) {
+                outline: none;
+            }
+            &:focus-visible {
+                outline: auto;
+            }
+        }`);
         sheet.adoptedStyleSheets = [style];
 
         this.#container = document.createElement("div");
@@ -122,7 +131,7 @@ export class ChordSheetElement extends HTMLElement {
     }
 
     #render() {
-        const octaveShifts = this.#chords.map(chord => chord[3] >= 2 ? -1 : (chord[3] === -1 || chord[3] === -3) ? 1 : 0);
+        const octaveShifts = this.#chords.map(chord => chord[3] >= 3 ? -2 : chord[3] === 2 ? -1 : (chord[3] === -1 || chord[3] === -3) ? 1 : 0);
         const chordClefs = this.#chords.map(chord => chord[3] <= -2 ? "bass" : "treble");
         const chords = this.#chords.map((chord, index) => StaveHelper.createChord(...chord, octaveShifts[index]!, chordClefs[index]!));
         const chordNames = this.#chords.map(chord => StaveHelper.nameChord(chord[0], chord[1], chord[2]));
@@ -181,7 +190,7 @@ export class ChordSheetElement extends HTMLElement {
             stave.setContext(context);
             if (index === "0" || octaveShifts[index] !== octaveShifts[+index - 1] || chordClefs[index] !== chordClefs[+index - 1]) {
                 const clef = chordClefs[index]!;
-                const annotation = octaveShifts[index] === -1 ? '8va' : octaveShifts[index] === 1  ? '8vb' : undefined;
+                const annotation = octaveShifts[index] === -2 ? '15ma' : octaveShifts[index] === -1 ? '8va' : octaveShifts[index] === 1  ? '8vb' : octaveShifts[index] === 2 ? '15mb' : undefined;
                 stave.addClef(clef, "default", annotation);
             }
 

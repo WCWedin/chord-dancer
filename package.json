@@ -16,6 +16,6 @@
     "typescript": "^5.7.3"
   },
   "dependencies": {
-    "vexflow": "^5.0.0"
+    "vexflow": "^5.12.0"
   }
 }

@@ -53,6 +53,7 @@ class ChordDancerElement extends HTMLElement {
                     font-size: 1.2rem;
                     flex-direction: column;
                     align-items: center;
+                    --graph-frame-padding: 0.2em 0.25em 0;
                 }`);
 
                 style.insertRule(`
@@ -115,10 +116,16 @@ class ChordDancerElement extends HTMLElement {
                 }`);
 
                 style.insertRule(`
+                chord-graph::part(preview-button) {
+                    padding: var(--graph-frame-padding);
+                }`);
+
+                style.insertRule(`
                 button,
                 chord-picker::part(control),
                 editing-panel::part(button),
-                chord-graph::part(button) {
+                chord-graph::part(button),
+                chord-graph::part(panel-button) {
                     color: var(--button-text-color);
                     border-radius: var(--border-radius);
                     padding: 0.25em 0.4em;
@@ -213,6 +220,13 @@ class ChordDancerElement extends HTMLElement {
             this.#chordGraph.addEventListener("chordPicked", event => {
                 this.#setNewChord(...event.detail);
                 this.#chordPlayer.playChord(...event.detail);
+            });
+            this.#chordGraph.addEventListener("appendChord", (event) => {
+                this.#chordHistory.push(event.detail)
+            });
+            this.#chordGraph.addEventListener("updateChord", (event) => {
+                const position = this.#editingPosition.position!;
+                this.#chordHistory.edit(position, event.detail)
             });
         }
 

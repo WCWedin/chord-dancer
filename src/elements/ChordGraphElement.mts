@@ -1,11 +1,12 @@
 import { ChordHelper } from "../core/ChordHelper.mjs";
 import { defineElement } from "../core/dom.mjs";
-import type { Chord } from "../core/types.mjs";
+import type { Chord, ChordEvent } from "../core/types.mjs";
 import { type ChordCollectionElement, initChordCollectionElement } from "./ChordCollectionElement.mjs";
 import { initChordPreviewElement, type ChordPreviewElement } from "./ChordPreviewElement.mjs";
 import { type OctaveControlElement, initOctaveControlElement } from "./OctaveControlElement.mjs";
 
 export class ChordGraphElement extends HTMLElement {
+    #editing: boolean = false;
     #root?: number;
     #third?: number;
     #fifth?: number;
@@ -18,11 +19,10 @@ export class ChordGraphElement extends HTMLElement {
     #lowerThirdCollection: ChordCollectionElement;
     #raiseFifthCollection: ChordCollectionElement;
     #lowerFifthCollection: ChordCollectionElement;
+    #appendButton: HTMLButtonElement;
+    #updateButton: HTMLButtonElement;
     #chordPreview: ChordPreviewElement;
-
     #octaveControl: OctaveControlElement;
-
-    static observedAttributes = ["root", "third", "fifth", "octave"];
 
     constructor() {
         super();
@@ -43,7 +43,12 @@ export class ChordGraphElement extends HTMLElement {
                         display: table-cell;
                         vertical-align: middle;
                         width: var(--chord-width);
-                        height: 6em;
+                        height: 6.2em;
+                        box-sizing: content-box;
+
+                        &:is(chord-collection, button) {
+                            padding: var(--graph-frame-padding);
+                        }
                     }
                 }
             }`);
@@ -52,14 +57,6 @@ export class ChordGraphElement extends HTMLElement {
                 border: var(--border);
                 border-radius: var(--border-radius);
                 background-color: var(--button-background-color);
-                padding: 0 0.25em;
-            }`);
-            style.insertRule(`
-            chord-collection {
-                border: var(--border);
-                border-radius: var(--border-radius);
-                background-color: var(--button-background-color);
-                padding: 0 0.25em;
             }`);
             style.insertRule(`
             chord-collection::part(button),
@@ -75,6 +72,10 @@ export class ChordGraphElement extends HTMLElement {
                 cursor: pointer;
                 background-color: transparent;
             }`);
+            style.insertRule(`
+            chord-preview {
+                display: block;
+            }`);
             graph.adoptedStyleSheets = [style];
         }
 
@@ -82,7 +83,7 @@ export class ChordGraphElement extends HTMLElement {
             const table = graph.appendChild(document.createElement("div"));
 
             { // Add top-level event handlers.
-                table.addEventListener("chordPushed", (event) => this.dispatchEvent(new CustomEvent<Chord>(
+                table.addEventListener("chordPicked", (event) => this.dispatchEvent(new CustomEvent<Chord>(
                     "chordPicked",
                     {
                         bubbles: true,
@@ -126,7 +127,43 @@ export class ChordGraphElement extends HTMLElement {
                 this.#lowerThirdCollection.setAttribute("exportparts", chordCollectionExportedParts);
                 this.#lowerThirdCollection.setAttribute("title", "lower third");
 
-                this.#chordPreview = middleRow.appendChild(document.createElement("chord-preview"));
+                this.#chordPreview = document.createElement("chord-preview");
+
+                this.#appendButton = middleRow.appendChild(document.createElement("button"));
+                this.#appendButton.setAttribute("tabindex", "0");
+                this.#appendButton.setAttribute("part", "button panel-button preview-button");
+                this.#appendButton.addEventListener("click", () => {
+                    this.dispatchEvent(new CustomEvent<Chord>(
+                        "appendChord",
+                        {
+                            bubbles: true,
+                            detail: [
+                                this.#root!,
+                                this.#third!,
+                                this.#fifth!,
+                                this.#octave
+                            ]
+                        }
+                    ) as ChordEvent);
+                });
+
+                this.#updateButton = document.createElement("button");
+                this.#updateButton.setAttribute("tabindex", "0");
+                this.#updateButton.setAttribute("part", "button panel-button preview-button");
+                this.#updateButton.addEventListener("click", () => {
+                    this.dispatchEvent(new CustomEvent<Chord>(
+                        "updateChord",
+                        {
+                            bubbles: true,
+                            detail: [
+                                this.#root!,
+                                this.#third!,
+                                this.#fifth!,
+                                this.#octave
+                            ]
+                        }
+                    ) as ChordEvent);
+                });
 
                 this.#raiseThirdCollection = middleRow.appendChild(document.createElement("chord-collection"));
                 this.#raiseThirdCollection.setAttribute("exportparts", chordCollectionExportedParts);
@@ -147,11 +184,19 @@ export class ChordGraphElement extends HTMLElement {
                 this.#raiseFifthCollection.setAttribute("title", "raise fifth");
             }
         }
+        this.#updateButtons();
     }
+
+    static observedAttributes = ["root", "third", "fifth", "octave", "editing"];
 
     attributeChangedCallback(name: string, oldValue: string, newValue: string) {
         if (oldValue === newValue) return;
 
+        if (name === "editing")
+        {
+            this.#editing = newValue !== null;
+            this.#updateButtons();
+        }
         if (name === "root") {
             this.#root = parseInt(newValue);
             this.#updateChords();
@@ -212,6 +257,16 @@ export class ChordGraphElement extends HTMLElement {
                 ]
             }
         ));
+    }
+
+    #updateButtons() {
+        if (this.#editing) {
+            this.#appendButton.replaceWith(this.#updateButton);
+            this.#updateButton.appendChild(this.#chordPreview);
+        } else {
+            this.#updateButton.replaceWith(this.#appendButton);
+            this.#appendButton.appendChild(this.#chordPreview);
+        }
     }
 }
 

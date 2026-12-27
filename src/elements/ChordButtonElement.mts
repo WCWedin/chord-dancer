@@ -24,7 +24,7 @@ export class ChordButtonElement extends HTMLElement {
             this.#button.setAttribute("part", "button");
             this.#button.addEventListener("click", () => {
                 this.dispatchEvent(new CustomEvent(
-                    "chordPushed",
+                    "chordPicked",
                     {
                         bubbles: true,
                         detail: [

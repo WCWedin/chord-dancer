@@ -52,15 +52,15 @@ export class ChordCollectionElement extends HTMLElement {
             this.#firstChord = document.createElement("chord-button");
             this.#firstChord.setAttribute("exportparts", "button");
             this.#firstChord.setAttribute("part", "chord");
-            this.#firstChord.addEventListener("chordPushed", event => this.#pushChord(event));
+            this.#firstChord.addEventListener("chordPicked", event => this.#pushChord(event));
             this.#secondChord = document.createElement("chord-button");
             this.#secondChord.setAttribute("exportparts", "button");
             this.#secondChord.setAttribute("part", "chord");
-            this.#secondChord.addEventListener("chordPushed", event => this.#pushChord(event));
+            this.#secondChord.addEventListener("chordPicked", event => this.#pushChord(event));
             this.#thirdChord = document.createElement("chord-button");
             this.#thirdChord.setAttribute("exportparts", "button");
             this.#thirdChord.setAttribute("part", "chord");
-            this.#thirdChord.addEventListener("chordPushed", event => this.#pushChord(event));
+            this.#thirdChord.addEventListener("chordPicked", event => this.#pushChord(event));
         }
     }
 
@@ -90,7 +90,7 @@ export class ChordCollectionElement extends HTMLElement {
 
     #pushChord(event: CustomEvent<Chord>) {
         this.dispatchEvent(new CustomEvent<Chord>(
-            "chordPushed",
+            "chordPicked",
             {
                 bubbles: true,
                 detail: event.detail
