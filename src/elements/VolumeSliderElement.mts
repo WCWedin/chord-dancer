@@ -93,7 +93,7 @@ export class VolumeSliderElement extends HTMLElement {
             this.#input.setAttribute("tabindex", "0");
 
             this.#input.addEventListener("input", () => {
-                this.dispatchEvent(new Event("input"));
+                this.value = this.#input.value;
             });
         }
     }
@@ -104,6 +104,8 @@ export class VolumeSliderElement extends HTMLElement {
 
     set value(value) {
         this.#input.value = value;
+        localStorage.setItem("volume", value);
+        this.dispatchEvent(new Event("input"));
     }
 }
 

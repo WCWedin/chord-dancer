@@ -13,8 +13,7 @@ export class StaveHelper {
 
     static noteNames = Object.freeze(["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]);
 
-    static createChord(root: number, third: number, fifth: number, octave: number, octaveShift: number, clef: string) {
-        const position = 4 + octave;
+    static createChord(root: number, third: number, fifth: number, octave: number, octaveShift: number, clef: string, skippingNotes: string[] = []) {        const position = 4 + octave;
         const keys = [
             `${StaveHelper.noteNames[root]}/${position}`,
             `${StaveHelper.noteNames[(root + third) % 12]}/${position + Math.floor((root + third) / 12)}`,
@@ -33,6 +32,10 @@ export class StaveHelper {
         for (const index in keys) {
             if (keys[index]!.includes("#")) {
                 chord.addModifier(new Accidental("#"), parseInt(index));
+            }
+            
+            if (skippingNotes.includes(index)) {
+                chord.noteHeads[index]?.addClass("skipping");
             }
         }
 

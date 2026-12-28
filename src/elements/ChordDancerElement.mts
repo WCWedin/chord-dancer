@@ -89,13 +89,15 @@ class ChordDancerElement extends HTMLElement {
                     --playing-text-color: oklch(from var(--theme-color) 50% 50% h);
                     --selected-color: oklch(from var(--edit-color) 60% 30% h);
                     --selected-text-color: oklch(from var(--edit-color) 50% 50% h);
+                    --skipping-color: oklch(from var(--error-color) 60% 30% h);
+                    --skipping-text-color: oklch(from var(--error-color) 50% 50% h);
                 }`);
 
                 style.insertRule(`
                 chord-picker[editing],
                 editing-panel[editing],
                 chord-graph[editing] {
-                    --theme-color: var(--edit-color);
+                    --theme-color: var(--edit-color);c
                 }`);
             }
 
@@ -203,8 +205,8 @@ class ChordDancerElement extends HTMLElement {
 
         { // Add volume slider.
             this.#volumeSlider = body.appendChild(document.createElement("volume-slider"));
-            this.#volumeSlider.value = this.#chordPlayer.volume.toString();
             this.#volumeSlider.addEventListener("input", () => this.#chordPlayer.volume = parseFloat(this.#volumeSlider.value));
+            this.#volumeSlider.value = localStorage.getItem("volume") ?? "1";
         }
 
         { // Add chord picker.
@@ -321,7 +323,7 @@ class ChordDancerElement extends HTMLElement {
             });
         }
 
-        const history = localStorage.getItem("#chordHistory");
+        const history = localStorage.getItem("chordHistory");
         if (history !== null) {
             this.#editingPosition.positionType = historicPosition;
             try {
@@ -435,7 +437,7 @@ class ChordDancerElement extends HTMLElement {
                 this.#setChord(...this.#chordHistory.latestChord, true);
             }
         }
-        localStorage.setItem("#chordHistory", this.#chordHistory.toJson());
+        localStorage.setItem("chordHistory", this.#chordHistory.toJson());
     }
 
     #saveToBrowser(name: string) {

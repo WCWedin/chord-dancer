@@ -2,6 +2,7 @@ import { Renderer, StaveNote, TextNote, RenderContext, Stave, Voice, Formatter }
 import { StaveHelper } from "../core/StaveHelper.mjs";
 import type { State, IndexEvent } from "../core/types.mjs";
 import { defineElement } from "../core/dom.mjs";
+import { StateAnalyzer } from "../core/StateAnalyzer.mjs";
 
 export class ChordSheetElement extends HTMLElement {
     #container;
@@ -18,6 +19,16 @@ export class ChordSheetElement extends HTMLElement {
             display: flex;
             justify-content: center;
             width: 100% !important;
+        }`);
+        style.insertRule(`
+        .vf-stavenote:not(.selected):not(.playing):has(.skipping) {
+            & .skipping {
+                fill: var(--skipping-color);
+            }
+
+            & + text {
+                fill: var(--skipping-text-color);;
+            }
         }`);
         style.insertRule(`
         .vf-stavenote.selected:not(.playing) {
@@ -131,9 +142,10 @@ export class ChordSheetElement extends HTMLElement {
     }
 
     #render() {
+        const skippingNotes = StateAnalyzer.identifySkips(this.#chords);
         const octaveShifts = this.#chords.map(chord => chord[3] >= 3 ? -2 : chord[3] === 2 ? -1 : (chord[3] === -1 || chord[3] === -3) ? 1 : 0);
         const chordClefs = this.#chords.map(chord => chord[3] <= -2 ? "bass" : "treble");
-        const chords = this.#chords.map((chord, index) => StaveHelper.createChord(...chord, octaveShifts[index]!, chordClefs[index]!));
+        const chords = this.#chords.map((chord, index) => StaveHelper.createChord(...chord, octaveShifts[index]!, chordClefs[index]!, skippingNotes[index]!));
         const chordNames = this.#chords.map(chord => StaveHelper.nameChord(chord[0], chord[1], chord[2]));
 
         const maxChords = Math.floor((this.#staveWidth) / StaveHelper.metrics.chordWidth);

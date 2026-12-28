@@ -19,8 +19,8 @@ export class EditingPosition {
     }
 
     #position: Selection = null;
-    get position() {
-        return this.#position;
+    get position(): Selection {
+        return this.#position ?? null;
     }
     set position(position) {
         this.#position = position;
