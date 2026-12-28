@@ -21,12 +21,12 @@ export class ChordSheetElement extends HTMLElement {
             width: 100% !important;
         }`);
         style.insertRule(`
-        .vf-stavenote:not(.selected):not(.playing):has(.skipping) {
+        .vf-stavenote:not(.playing):has(.skipping) {
             & .skipping {
                 fill: var(--skipping-color);
             }
 
-            & + text {
+            &:not(.selected) + text {
                 fill: var(--skipping-text-color);;
             }
         }`);
