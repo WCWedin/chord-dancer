@@ -182,4 +182,17 @@ export class ChordHelper {
         if (secondInversation) inversions.push(secondInversation);
         return inversions;
     }
+
+    static identifySkips(currentChord: Chord, previousChord: Chord | undefined) {
+        if (previousChord === undefined) return [];
+        const currentNotes = ChordHelper.#getNotes(currentChord);
+        const previousNotes = ChordHelper.#getNotes(previousChord);
+        return currentNotes
+            .map(note => ![(note + 11) % 12, note, (note + 1) % 12].some(checkNote => previousNotes.includes(checkNote)))
+            .reduce((skippingIndices, isSkipping, noteIndex) => isSkipping ? skippingIndices.concat(noteIndex.toString()) : skippingIndices, [] as string[]);
+    }
+
+    static #getNotes(chord: Chord) {
+        return [chord[0], (chord[0] + chord[1]) % 12, (chord[0] + chord[2]) % 12];
+    }
 }

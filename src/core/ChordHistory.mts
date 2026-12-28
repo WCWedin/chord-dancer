@@ -81,6 +81,10 @@ export class ChordHistory extends EventTarget {
         ]);
     }
 
+    select(selection: Selection) {
+        this.#pushState(this.currentChords, selection);
+    }
+
     edit(selection: Selection, chord: Chord) {
         if (selection === null || this.currentChords[selection] === undefined) {
             console.warn(`Attempted to call edit on chord with index ${selection}, which does not exist.`);

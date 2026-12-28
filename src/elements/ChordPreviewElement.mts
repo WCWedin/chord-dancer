@@ -1,6 +1,8 @@
 import { Renderer, StaveNote, TextNote, RenderContext, Stave, Voice, Formatter } from "vexflow";
 import { StaveHelper } from "../core/StaveHelper.mjs";
 import { defineElement } from "../core/dom.mjs";
+import { ChordHelper } from "../core/ChordHelper.mjs";
+import { chordHistory } from "../core/state.mjs";
 
 export class ChordPreviewElement extends HTMLElement {
     #container;
@@ -24,6 +26,16 @@ export class ChordPreviewElement extends HTMLElement {
             width: 100% !important;
         }`);
         style.insertRule(`
+        .vf-stavenote:has(.skipping) {
+            & .skipping {
+                fill: var(--skipping-color);
+            }
+
+            & + text {
+                fill: var(--skipping-text-color);;
+            }
+        }`);
+        style.insertRule(`
         svg {
             stroke: var(--button-text-color);
             fill: var(--button-text-color);
@@ -39,6 +51,7 @@ export class ChordPreviewElement extends HTMLElement {
         });
 
         resizeObserver.observe(this);
+        chordHistory.addEventListener("stateUpdated", () => this.#render());
     }
 
     attributeChangedCallback(name: string, oldValue: string, newValue: string) {
@@ -66,6 +79,13 @@ export class ChordPreviewElement extends HTMLElement {
         return this.#width - StaveHelper.metrics.horizontalMargin * 2;
     }
 
+    get #previousChord() {
+        if (chordHistory.selectedIndex !== null) {
+            return chordHistory.selectedIndex > 0 ? chordHistory.getChord(chordHistory.selectedIndex - 1) : undefined;
+        }
+        return (chordHistory.latestChord);
+    }
+
     #render() {
         if (this.#root === undefined
             || this.#third === undefined
@@ -75,7 +95,8 @@ export class ChordPreviewElement extends HTMLElement {
         const staveHeight = 110
         const octaveShift = this.#octave >= 3 ? -2 : this.#octave === 2 ? -1 : (this.#octave === -1 || this.#octave === -3) ? 1 : 0;
         const chordClef = this.#octave <= -2 ? "bass" : "treble";
-        const chord = StaveHelper.createChord(this.#root, this.#third, this.#fifth, this.#octave, octaveShift, chordClef);
+        const skippingNotes = this.#previousChord !== null ? ChordHelper.identifySkips([this.#root, this.#third, this.#fifth, this.#octave], this.#previousChord) : [];
+        const chord = StaveHelper.createChord(this.#root, this.#third, this.#fifth, this.#octave, octaveShift, chordClef, skippingNotes);
         const chordName = StaveHelper.nameChord(this.#root, this.#third, this.#fifth);
 
         this.#container.textContent = "";

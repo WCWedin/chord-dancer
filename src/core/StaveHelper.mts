@@ -1,5 +1,6 @@
 import { StaveNote, Accidental, TextNote } from "vexflow";
 import { ChordHelper } from "./ChordHelper.mjs";
+import type { State } from "./types.mjs";
 
 export class StaveHelper {
     static metrics = Object.freeze({
@@ -13,7 +14,7 @@ export class StaveHelper {
 
     static noteNames = Object.freeze(["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]);
 
-    static createChord(root: number, third: number, fifth: number, octave: number, octaveShift: number, clef: string, skippingNotes: string[] = []) {        const position = 4 + octave;
+    static createChord(root: number, third: number, fifth: number, octave: number, octaveShift: number, clef: string, skippingNotes: string[]) {        const position = 4 + octave;
         const keys = [
             `${StaveHelper.noteNames[root]}/${position}`,
             `${StaveHelper.noteNames[(root + third) % 12]}/${position + Math.floor((root + third) / 12)}`,
@@ -52,6 +53,14 @@ export class StaveHelper {
                 weight: ""
             },
             line: 0
+        });
+    }
+
+    static identifySkips(state: State)  {
+        return state.map((currentChord, chordIndex, chords) => {
+            if (chordIndex === 0) return [];
+            const previousChord = chords[chordIndex - 1]!;
+            return ChordHelper.identifySkips(currentChord, previousChord);
         });
     }
 }

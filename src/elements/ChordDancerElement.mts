@@ -2,6 +2,7 @@ import { ChordHelper } from "../core/ChordHelper.mjs";
 import { ChordHistory } from "../core/ChordHistory.mjs";
 import { ChordPlayer } from "../core/ChordPlayer.mjs";
 import { defineElement } from "../core/dom.mjs";
+import { chordHistory } from "../core/state.mjs";
 import { EditingPosition, noPosition, historicPosition, updatedPosition, retainedPosition } from "../core/EditingPosition.mjs";
 import { type ChordGraphElement, initChordGraphElement } from "./ChordGraphElement.mjs";
 import { type ChordPickerElement, initChordPickerElement } from "./ChordPickerElement.mjs";
@@ -81,16 +82,6 @@ class ChordDancerElement extends HTMLElement {
                     --button-disabled-text-color: oklch(from var(--theme-color) 80% 10% h);
                     --button-disabled-border-color: oklch(from var(--theme-color) 90% 10% h);
                     --button-disabled-background-color: oklch(from var(--theme-color) 95% 2% h);
-                }`);
-
-                style.insertRule(`
-                chord-sheet {
-                    --playing-color: oklch(from var(--theme-color) 60% 30% h);
-                    --playing-text-color: oklch(from var(--theme-color) 50% 50% h);
-                    --selected-color: oklch(from var(--edit-color) 60% 30% h);
-                    --selected-text-color: oklch(from var(--edit-color) 50% 50% h);
-                    --skipping-color: oklch(from var(--error-color) 60% 30% h);
-                    --skipping-text-color: oklch(from var(--error-color) 50% 50% h);
                 }`);
 
                 style.insertRule(`
@@ -178,7 +169,7 @@ class ChordDancerElement extends HTMLElement {
         }
 
         { // Add chord history.
-            this.#chordHistory = new ChordHistory();
+            this.#chordHistory = chordHistory;
             this.#chordHistory.addEventListener("stateUpdated", () => {
                 this.#updateUI();
                 this.#playCurrentChord();
@@ -313,8 +304,7 @@ class ChordDancerElement extends HTMLElement {
             this.#chordSheet = body.appendChild(document.createElement("chord-sheet"));
             this.#chordSheet.addEventListener("chordSelected", (event) => {
                 this.#editingPosition.position = event.detail.index;
-                this.#updateUI();
-                this.#playCurrentChord();
+                chordHistory.select(this.#editingPosition.position);
             });
             this.#chordSheet.addEventListener("chordDeselected", () => this.#handleDeselection());
             this.#chordSheet.addEventListener("selectionCleared", () => this.#handleDeselection());
@@ -347,8 +337,7 @@ class ChordDancerElement extends HTMLElement {
     #handleDeselection() {
         if (this.#editingPosition.positionType !== noPosition) {
             this.#editingPosition.positionType = noPosition;
-            this.#updateUI();
-            this.#playCurrentChord();
+            chordHistory.select(null);
         }
     }
 
