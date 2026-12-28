@@ -47,7 +47,7 @@ export class ChordPlayer extends (EventTarget as TypedEventTarget<{
             await this.#audioCtx.resume();
         }
 
-        console.log(this.#audioCtx.state, this.#audioCtx.currentTime, this.#audioCtx);
+        console.debug(this.#audioCtx.state, this.#audioCtx.currentTime, this.#audioCtx);
         this.stopChord();
 
         const freqs = [

@@ -14,6 +14,6 @@ export class StateAnalyzer {
     }
 
     static #getNotes(chord: Chord) {
-        return [chord[0], (chord[0] + chord[1]) % 12, (chord[0] + chord[2]) % 12].sort();
+        return [chord[0], (chord[0] + chord[1]) % 12, (chord[0] + chord[2]) % 12];
     }
 }
